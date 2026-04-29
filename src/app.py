@@ -67,6 +67,8 @@ class MockGraph:
             return MockResult([{'n': node} for node in self.nodes])
         elif "MATCH (a)-[r]->(b) RETURN a, r, b" in query:
             return MockResult([{'a': rel.start_node, 'r': rel, 'b': rel.end_node} for rel in self.relationships])
+        elif "MATCH (a)-[r]->(b) RETURN a, type(r) as rel_type, b" in query:
+            return MockResult([{'a': rel.start_node, 'rel_type': rel.type, 'b': rel.end_node} for rel in self.relationships])
         return MockResult([])
 
 class MockResult:
@@ -640,13 +642,14 @@ class KnowledgeGraph:
                              node_size=scaled_node_sizes,
                              alpha=0.8)
         
-        # 绘制边
+        # 绘制边，增加可见性
         nx.draw_networkx_edges(G, pos, 
-                             edge_color='#999999',
-                             width=1.5,  # 减小边的宽度
+                             edge_color='#333333',  # 使用深色，增加对比度
+                             width=2.5,  # 增加边的宽度
                              arrows=True,
                              arrowstyle='->',
-                             alpha=0.6)
+                             alpha=0.8,  # 增加透明度
+                             edge_cmap=plt.cm.Blues)
         
         # 绘制节点标签，调整字体大小和位置以避免重叠
         if show_labels:
@@ -876,9 +879,6 @@ if __name__ == '__main__':
     print("\n关系类型分布：")
     for rel_type, count in rel_types.items():
         print(f"{rel_type}: {count}")
-    
-    # 导出知识图谱
-    kg.export_to_graphml()
     
     # 可视化知识图谱
     kg.visualize()
